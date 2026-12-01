@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cx, imgUrl } from "./api.js";
 import { compress } from "./editors.jsx";
+import { Avatar } from "./avatar.jsx";
 
 const SEEN_KEY = "companion.moments.seen.v1";
 
@@ -52,10 +53,6 @@ function when(iso) {
   return d.toLocaleDateString("zh-CN", { month: "numeric", day: "numeric", ...(d.getFullYear() !== today.getFullYear() ? { year: "numeric" } : {}) }) + ` ${hm}`;
 }
 
-function Avatar({ owner, names }) {
-  const name = owner === "character" ? names.loki : names.me;
-  return <div className={`mav ${owner === "character" ? "lk" : "me"}`}>{Array.from(name || "?")[0]}</div>;
-}
 
 function Heart({ on }) {
   return (
@@ -236,7 +233,7 @@ function Post({ m, ctx, view, replying, setReplying }) {
   const imgs = m.images || [];
   return (
     <article className={`mpost ${m.owner === "character" ? "loki" : "mine"}`}>
-      <Avatar owner={m.owner} names={names} />
+      <Avatar owner={m.owner} ctx={ctx} size={42} editable className="mav" />
       <div className="mbody">
         <div className="mname">{who(m.owner)}</div>
         {m.text && <div className="mtext">{m.text}</div>}
@@ -347,11 +344,17 @@ export function MomentsPage({ ctx }) {
 
   return (
     <>
-      <div className="mtop">
-        <div>
-          <h2 className="mh">朋友圈</h2>
-          <div className="meta">你和 {names.loki} 的小圈子</div>
+      <div className="mhero">
+        <div className="mhero-avs">
+          <Avatar owner="character" ctx={ctx} size={64} editable />
+          <Avatar owner="user" ctx={ctx} size={64} editable />
         </div>
+        <h2 className="mh">朋友圈</h2>
+        <div className="meta">
+          你和 {names.loki} 的小圈子 · 点头像可以换
+        </div>
+      </div>
+      <div className="mtop">
         <div className="acts">
           <button type="button" className="pill" disabled={!!busy} onClick={() => run("compose", "/moments/compose", `${names.loki} 发了一条`)}>
             {busy === "compose" ? "想着…" : "让 TA 发一条"}

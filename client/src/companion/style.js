@@ -53,6 +53,16 @@ export const CSS = `
 .circle:disabled{cursor:default}
 .circle.done{background:var(--k-ink);color:var(--k-paper-invert)}
 .circle.failed,.circle.cancelled,.circle.changed{border-color:var(--k-ink-faint);color:var(--k-ink-faint)}
+.circle.failed{border-color:#d9776f;color:#d9776f;font-weight:700}
+.circle.changed{border-color:#d9a95b;color:#d9a95b;font-weight:700}
+.circle.overdue{border-style:dashed}
+.astatus{display:inline-block;margin-top:4px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.02em;padding:4px 9px;border-radius:999px;border:1px solid var(--k-line);color:var(--k-ink-faint);text-decoration:none}
+.astatus.done{background:#3f9e6a26;border-color:#3f9e6a66;color:#2f8a57}
+.astatus.failed{background:#d9776f22;border-color:#d9776f66;color:#c0544b}
+.astatus.changed{background:#d9a95b22;border-color:#d9a95b66;color:#b07a22}
+.astatus.overdue{border-style:dashed}
+.snote{margin-top:8px;padding:8px 12px;border-left:3px solid var(--k-line);border-radius:10px;background:#00000008;font-size:13px;line-height:1.5;color:var(--k-ink-soft);white-space:pre-wrap;text-decoration:none}
+.snote .who{font-size:12px;font-weight:600;margin-bottom:2px;color:var(--k-ink)}
 .abody{flex:1;min-width:0;cursor:default}
 .atime{font-size:11px;color:var(--k-ink-faint);letter-spacing:.02em}
 .atitle{font-size:var(--t-s,17px);line-height:1.35;color:var(--t-c,var(--k-ink));font-family:var(--t-f,inherit);overflow-wrap:anywhere}
@@ -158,6 +168,8 @@ mark{background:rgb(250 230 130 / .55);color:inherit;border-radius:3px;padding:0
 .dot.me{background:var(--k-accent)}
 .circle{border-color:var(--k-accent)}
 .circle.done{background:var(--k-accent);color:#242128}
+.astatus.done{color:#7ee2a8}.astatus.failed{color:#f1a9a9}.astatus.changed{color:#f0c987}
+.snote{background:#ffffff10;border-left-color:#ffffff40}
 .sechead{border-bottom-color:#ffffff40}
 .sheet{background:linear-gradient(145deg,#383944f5,#22242ef8);border:1px solid #ffffff3a;box-shadow:0 30px 95px #0009;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);color:var(--k-ink)}
 .overlay{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -242,4 +254,110 @@ mark{background:#e7d6a2;color:#272128}
 .vstat{padding:10px 12px;border-radius:12px;background:#ffffff10;font-size:13px;margin-bottom:10px}
 .vstat.ok{border-left:3px solid #7ee2a8}
 .vstat.no{border-left:3px solid #f1a9a9}
+/* ═════════ 精修版（v2）：卡片式日程、状态一眼看清、头像、更好看的日期头 ═════════ */
+.fbrand h1{font-size:28px}
+.fmain{padding:4px 16px 36px}
+
+/* 日期头 */
+.bar{align-items:flex-end;margin:8px 0 6px}
+.datebtn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:2px 0}
+.dmain{font:400 30px/1.05 Georgia,"Times New Roman","Songti SC",serif;letter-spacing:.01em;color:var(--k-ink)}
+.dsub{display:inline-flex;align-items:center;gap:5px;font:500 12px/1.2 -apple-system,system-ui,sans-serif;color:var(--k-ink-meta);letter-spacing:.04em}
+.dcaret{transition:transform .2s}
+.dcaret.up{transform:rotate(180deg)}
+.dnav{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.dnav button{border:0;background:none;color:var(--k-ink-soft);min-width:34px;height:32px;padding:0 11px;border-radius:999px;font-size:13px}
+.dnav button:first-child,.dnav button:last-child{font-size:19px;line-height:1;padding:0 8px}
+.dnav button.on{background:var(--k-accent);color:#242128;font-weight:650}
+.dnav button:active{background:#ffffff22}
+.month{padding:12px 12px 10px;margin-top:10px}
+.day{border-radius:10px;padding:7px 0 5px}
+
+/* 分区头：头像 + 名字 + 完成进度 */
+.sec{margin-top:28px}
+.sechead{border-bottom:0;padding-bottom:12px;align-items:center}
+.whohead{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 190px}
+.sechead h2{font-size:20px;line-height:1.2}
+.prog{display:flex;align-items:center;gap:8px;margin-top:6px}
+.prog .track{flex:none;width:70px;height:4px;border-radius:9px;background:#ffffff1f;overflow:hidden}
+.prog .track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8fd6a8,var(--k-accent));transition:width .5s ease}
+.prog>span:last-child{font-size:11.5px;color:var(--k-ink-meta);letter-spacing:.02em}
+.acts .pill{padding:6px 12px;font-size:12.5px}
+
+/* 头像 */
+.av{flex:none;display:grid;place-items:center;overflow:hidden;padding:0;border:0;font-family:Georgia,"Songti SC",serif;font-weight:600;line-height:1;color:#242128;box-shadow:0 0 0 1.5px #ffffff2e,0 6px 18px #0004;transition:transform .15s}
+.av.me{background:linear-gradient(145deg,#ecdcc4,#c7aa86)}
+.av.lk{background:linear-gradient(145deg,#c4cfe9,#8d9cc2)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.edit{cursor:pointer}
+.av.edit:active{transform:scale(.94)}
+.avsheet{display:flex;justify-content:center;margin:6px 0 18px}
+.opts button:disabled{opacity:.5}
+
+/* 活动：一条一张卡片，左边一道颜色说明状态 */
+.alist{display:grid;gap:10px}
+.act{position:relative;gap:12px;padding:14px 14px 13px 15px;border:1px solid #ffffff1c;border-bottom:1px solid #ffffff1c;border-radius:18px;background:linear-gradient(135deg,#ffffff15,#ffffff07 70%);box-shadow:inset 0 1px 0 #ffffff10}
+.act::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0}
+.act.st-done{background:linear-gradient(135deg,#8fd6a817,#ffffff06 70%)}
+.act.st-done::before{background:#8fd6a8}
+.act.st-failed::before{background:#f2a29b}
+.act.st-changed::before{background:#f0c987}
+.act.st-cancelled{opacity:.68}
+.act.nested{margin:0 0 0 24px;border-style:dashed;border-bottom-style:dashed;padding-top:12px}
+.circle{width:26px;height:26px;margin-top:0;border-width:1.6px;border-color:#d6c2a8b0;font-size:14px;font-weight:700;transition:transform .15s,background .2s}
+.circle:not(:disabled):active{transform:scale(.88)}
+.circle.done{background:#8fd6a8;border-color:#8fd6a8;color:#1b2a21}
+.circle.failed{background:#f2a29b1c;border-color:#f2a29b;color:#f4b0a9}
+.circle.changed{background:#f0c9871c;border-color:#f0c987;color:#f3d29c}
+.circle.cancelled{background:none;border-color:#ffffff40;color:#ffffff80}
+.circle.overdue{border-style:dashed;border-color:#ffffff55}
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;min-height:18px}
+.atime{font:600 11.5px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.03em;color:var(--k-accent)}
+.astatus{flex:none;margin:0;padding:3px 9px;font-size:10.5px;font-weight:650;border-radius:999px}
+.astatus.done{background:#8fd6a822;border-color:#8fd6a855;color:#a9e7be}
+.astatus.failed{background:#f2a29b22;border-color:#f2a29b55;color:#f6bab3}
+.astatus.changed{background:#f0c98722;border-color:#f0c98755;color:#f4d6a3}
+.astatus.cancelled{background:none;color:var(--k-ink-meta)}
+.astatus.overdue{background:none;border-style:dashed;color:var(--k-ink-meta)}
+.atitle{font-weight:500}
+.struck .atitle{text-decoration-color:#ffffff66}
+.snote{margin-top:10px;padding:9px 12px 10px;border:0;border-left:3px solid #f2a29b99;border-radius:4px 12px 12px 4px;background:#00000026;color:var(--k-ink-soft)}
+.act.st-changed .snote{border-left-color:#f0c98799}
+.act.st-cancelled .snote{border-left-color:#ffffff40}
+.snote .who{font-size:11px;letter-spacing:.06em;color:var(--k-ink-meta);font-weight:650;margin-bottom:3px}
+.arrow{margin:-2px 0 -2px 30px;font-size:13px;color:var(--k-ink-meta)}
+.empty{padding:18px 16px;border:1px dashed #ffffff22;border-radius:18px;text-align:center}
+
+/* 互动：小一号的表情 / 评论按钮 */
+.thread{margin-top:10px}
+.trow{gap:6px}
+.ghost{display:inline-flex;align-items:center;gap:4px;border:1px solid #ffffff1a;background:#ffffff08;border-radius:999px;padding:3px 10px 3px 8px;font-size:11.5px;color:var(--k-ink-faint)}
+.ghost:active{background:#ffffff1c}
+.chip{margin-right:0;background:#ffffff12;border-color:#ffffff22;padding:2px 9px}
+.cm{border-left-color:#ffffff28}
+.bubble{margin:0 0 0 24px}
+
+/* 日记 */
+.entry{padding:20px 20px 16px}
+.entry .row{gap:11px;align-items:center}
+.entry h3{font-size:19px}
+.etext{font-size:15.5px;line-height:1.85;margin-top:14px;letter-spacing:.01em}
+
+/* 动态 */
+.note{padding:12px 14px;margin-top:8px;border:1px solid #ffffff1a;border-bottom:1px solid #ffffff1a;border-radius:14px;background:#ffffff0a}
+
+/* 底栏 */
+.ftabs button{transition:color .2s,background .2s}
+.ftabs button.on{background:#d6c2a81f}
+
+/* 朋友圈：顶部两个人的头像，点了能换 */
+.mhero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 12px 18px;margin:6px 0 12px;border-radius:26px;background:radial-gradient(circle at 25% 0%,#d6c2a833,transparent 60%),radial-gradient(circle at 85% 100%,#8d9cc233,transparent 60%),#ffffff0a;border:1px solid #ffffff22}
+.mhero-avs{display:flex;margin-bottom:12px}
+.mhero-avs .av+.av{margin-left:-14px}
+.mhero .av{box-shadow:0 0 0 3px #1c1d26,0 10px 26px #0006}
+.mhero .mh{font-size:24px}
+.mhero .meta{margin-top:3px}
+.mtop{justify-content:center;margin:0 0 14px}
+.mpost{padding:16px 4px}
+.mav{color:#242128}
 `;

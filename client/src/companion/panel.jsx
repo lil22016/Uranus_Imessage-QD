@@ -13,6 +13,7 @@ import { ActivityEditor, CommentDialog, DiaryEditor, Images, ReactDialog, Status
 import { SettingsPage } from "./settings.jsx";
 import { MomentsPage, momentsUnread } from "./moments.jsx";
 import { CSS } from "./style.js";
+import { Avatar, AvatarSheet } from "./avatar.jsx";
 import { PeriodApp } from "./apps/period.jsx";
 import { FocusApp } from "./apps/focus.jsx";
 import { MapApp } from "./apps/map.jsx";
@@ -270,6 +271,7 @@ export function CompanionApp({ page, providers = [], standalone = false, deviceS
             }}
           />
         )}
+        {dlg?.kind === "avatar" && <AvatarSheet owner={dlg.owner} ctx={ctx} onClose={() => setDlg(null)} />}
         {dlg?.kind === "react" && <ReactDialog target={dlg.target} library={s.reactionLibrary} ctx={ctx} onClose={() => setDlg(null)} />}
         {dlg?.kind === "comment" && <CommentDialog target={dlg.target} diary={data.diary} ctx={ctx} onClose={() => setDlg(null)} />}
         {toastText && <div className="toast">{toastText}</div>}
@@ -326,17 +328,26 @@ function DateBar({ ctx }) {
   return (
     <>
       <div className="bar">
-        <button className="datebtn" onClick={() => setOpen((v) => !v)} aria-label="展开月历">
-          {dateLabel(date, true)} {open ? "▴" : "▾"}
+        <button className="datebtn" onClick={() => setOpen((v) => !v)} aria-label="展开月历" aria-expanded={open}>
+          <span className="dmain">
+            {Number(date.slice(5, 7))}月{Number(date.slice(8))}日
+          </span>
+          <span className="dsub">
+            {date.slice(0, 4)} · {new Date(`${date}T12:00:00Z`).toLocaleDateString("zh-CN", { timeZone: "UTC", weekday: "long" })}
+            {date === today ? " · 今天" : ""}
+            <svg className={`dcaret${open ? " up" : ""}`} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
         </button>
-        <div className="nav">
-          <button className="pill" onClick={() => setDate(addDays(date, -1))} aria-label="前一天">
+        <div className="dnav">
+          <button onClick={() => setDate(addDays(date, -1))} aria-label="前一天">
             ‹
           </button>
-          <button className="pill" onClick={() => setDate(today)}>
+          <button className={date === today ? "on" : ""} onClick={() => setDate(today)}>
             今天
           </button>
-          <button className="pill" onClick={() => setDate(addDays(date, 1))} aria-label="后一天">
+          <button onClick={() => setDate(addDays(date, 1))} aria-label="后一天">
             ›
           </button>
         </div>
@@ -426,7 +437,7 @@ function Thread({ type, id, text, ctx, canInteract }) {
   return (
     <div className="thread">
       {(rs.length > 0 || canInteract) && (
-        <div className="row" style={{ flexWrap: "wrap" }}>
+        <div className="row trow" style={{ flexWrap: "wrap" }}>
           {rs.map((r) => (
             <span className="chip" key={r.id}>
               {r.emoji} <span className="meta">{who(r.actor)}</span>
@@ -434,10 +445,17 @@ function Thread({ type, id, text, ctx, canInteract }) {
           ))}
           {canInteract && (
             <>
-              <button className="pill" onClick={() => open({ kind: "react", target: { type, id, text } })}>
+              <button className="ghost" onClick={() => open({ kind: "react", target: { type, id, text } })}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" />
+                </svg>
                 表情
               </button>
-              <button className="pill" onClick={() => open({ kind: "comment", target: { type, id, text } })}>
+              <button className="ghost" onClick={() => open({ kind: "comment", target: { type, id, text } })}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 5h16v11H9l-5 4z" />
+                </svg>
                 评论
               </button>
             </>
@@ -452,6 +470,7 @@ function Thread({ type, id, text, ctx, canInteract }) {
 /* ───────────── 活动（待办）行 ───────────── */
 
 const SYMBOL = { planned: "", done: "✓", failed: "×", cancelled: "×", changed: "−" };
+const STATUS_LABEL = { done: "✓ 完成了", failed: "× 没做成", cancelled: "已取消", changed: "− 改了计划" };
 
 function SuggestionBubble({ g, ctx, item }) {
   const { names, load, toast, open } = ctx;
@@ -500,6 +519,8 @@ function ActivityRow({ item, ctx, nested }) {
   const struck = item.status === "changed" || item.status === "failed" || item.status === "cancelled" || pending;
   const rep = item.changedTo ? data.schedule.find((x) => x.id === item.changedTo) : null;
   const legacyActual = item.status === "changed" && !item.changedTo && item.actualText;
+  const st = item.status || "planned";
+  const overdue = st === "planned" && !pending && item.date && item.date < todayIn(data.settings.timezone);
 
   async function remove() {
     if (!window.confirm("删除这条活动？删掉后不能恢复。")) return;
@@ -513,9 +534,9 @@ function ActivityRow({ item, ctx, nested }) {
 
   return (
     <>
-      <div className={`act ${mine ? "mine" : "loki"}${struck ? " struck" : ""}${nested ? " nested" : ""}`} data-id={item.id}>
+      <div className={`act ${mine ? "mine" : "loki"} st-${overdue ? "overdue" : st}${struck ? " struck" : ""}${nested ? " nested" : ""}`} data-id={item.id}>
         <button
-          className={`circle ${item.status}`}
+          className={`circle ${st}${overdue ? " overdue" : ""}`}
           disabled={!mine || (item.status === "changed" && !!item.changedTo)}
           onClick={() => open({ kind: "status", item })}
           aria-label={`状态：${item.status}`}
@@ -523,14 +544,23 @@ function ActivityRow({ item, ctx, nested }) {
           {SYMBOL[item.status] ?? ""}
         </button>
         <div className="abody" onClick={() => mine && setTools((v) => !v)}>
-          {timeLabel(item) && <div className="atime">{timeLabel(item)}</div>}
+          {(timeLabel(item) || STATUS_LABEL[st] || overdue) && (
+            <div className="ahead">
+              {timeLabel(item) ? <span className="atime">{timeLabel(item)}</span> : <span />}
+              {(STATUS_LABEL[st] || overdue) && <span className={`astatus ${overdue ? "overdue" : st}`}>{overdue ? "待复盘" : STATUS_LABEL[st]}</span>}
+            </div>
+          )}
           <div className="atitle">
             {item.text}
             {item.suggestedBy === "character" && <span className="tag">{names.loki} 的建议</span>}
-            {item.status === "cancelled" && <span className="tag">已取消</span>}
           </div>
           {item.desc && <div className="adesc">{item.desc}</div>}
-          {!mine && item.statusNote && item.status !== "planned" && <div className="adesc">{item.statusNote}</div>}
+          {!mine && item.statusNote && ["failed", "changed", "cancelled"].includes(st) && (
+            <div className="snote">
+              <div className="who">{names.loki}</div>
+              {item.statusNote}
+            </div>
+          )}
           <Images list={item.images} />
           {item.status === "done" && (item.doneText || item.statusImages?.length > 0) && (
             <div className="done-note">
@@ -621,6 +651,31 @@ function DayPage({ ctx }) {
 
   const loki = top("character", date);
   const mine = top("user", date);
+  const tally = (owner) => {
+    const all = data.schedule.filter((x) => x.owner === owner && x.date === date && x.status !== "changed");
+    return { done: all.filter((x) => x.status === "done").length, total: all.filter((x) => x.status !== "cancelled").length };
+  };
+  const Head = ({ owner, title, children }) => {
+    const t = tally(owner);
+    const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
+    return (
+      <div className="sechead">
+        <div className="whohead">
+          <Avatar owner={owner} ctx={ctx} size={38} editable />
+          <div className="grow">
+            <h2>{title}</h2>
+            <div className="prog" aria-label={`完成 ${t.done}/${t.total}`}>
+              <span className="track">
+                <i style={{ width: `${pct}%` }} />
+              </span>
+              <span>{t.total ? `${t.done}/${t.total} 完成` : "还没有安排"}</span>
+            </div>
+          </div>
+        </div>
+        <div className="acts">{children}</div>
+      </div>
+    );
+  };
   const undated = data.schedule.filter((x) => !x.date && !x.changedFrom).sort(byTime);
 
   return (
@@ -628,36 +683,30 @@ function DayPage({ ctx }) {
       <DateBar ctx={ctx} />
 
       <section className="sec">
-        <div className="sechead">
-          <h2>{names.loki} 的一天</h2>
-          <div className="acts">
-            <button className="pill" disabled={!!busy} onClick={() => agent("write_schedule")}>
-              {busy === "write_schedule" ? "写着…" : "让 TA 写"}
-            </button>
-            <button className="pill" disabled={!!busy} onClick={() => agent("review_status")}>
-              {busy === "review_status" ? "复盘中…" : "让 TA 复盘进度"}
-            </button>
-          </div>
-        </div>
-        {loki.length ? loki.map((x) => <ActivityRow key={x.id} item={x} ctx={ctx} />) : <div className="empty">这天还没有。</div>}
+        <Head owner="character" title={`${names.loki} 的一天`}>
+          <button className="pill" disabled={!!busy} onClick={() => agent("write_schedule")}>
+            {busy === "write_schedule" ? "写着…" : "让 TA 写"}
+          </button>
+          <button className="pill" disabled={!!busy} onClick={() => agent("review_status")}>
+            {busy === "review_status" ? "复盘中…" : "复盘这天"}
+          </button>
+        </Head>
+        <div className="alist">{loki.length ? loki.map((x) => <ActivityRow key={x.id} item={x} ctx={ctx} />) : <div className="empty">这天还没有。</div>}</div>
       </section>
 
       <section className="sec">
-        <div className="sechead">
-          <h2>{names.me} 的一天</h2>
-          <div className="acts">
-            <button className="pill solid" onClick={() => open({ kind: "activity", mode: "create", date })}>
-              + 添加
-            </button>
-            <button className="pill" disabled={!!busy} onClick={() => agent("look_schedule")}>
-              {busy === "look_schedule" ? "看着…" : "让 TA 看看"}
-            </button>
-            <button className="pill" disabled={!!busy} onClick={meddle}>
-              {busy === "suggest" ? "想着…" : "让 TA 捣乱"}
-            </button>
-          </div>
-        </div>
-        {mine.length ? mine.map((x) => <ActivityRow key={x.id} item={x} ctx={ctx} />) : <div className="empty">这天还没有安排。</div>}
+        <Head owner="user" title={`${names.me} 的一天`}>
+          <button className="pill solid" onClick={() => open({ kind: "activity", mode: "create", date })}>
+            + 添加
+          </button>
+          <button className="pill" disabled={!!busy} onClick={() => agent("look_schedule")}>
+            {busy === "look_schedule" ? "看着…" : "让 TA 看看"}
+          </button>
+          <button className="pill" disabled={!!busy} onClick={meddle}>
+            {busy === "suggest" ? "想着…" : "让 TA 捣乱"}
+          </button>
+        </Head>
+        <div className="alist">{mine.length ? mine.map((x) => <ActivityRow key={x.id} item={x} ctx={ctx} />) : <div className="empty">这天还没有安排。</div>}</div>
       </section>
 
       {undated.length > 0 && (
@@ -666,9 +715,11 @@ function DayPage({ ctx }) {
             <h2>未排期</h2>
             <span className="meta">还没定日子的想法</span>
           </div>
-          {undated.map((x) => (
-            <ActivityRow key={x.id} item={x} ctx={ctx} />
-          ))}
+          <div className="alist">
+            {undated.map((x) => (
+              <ActivityRow key={x.id} item={x} ctx={ctx} />
+            ))}
+          </div>
         </section>
       )}
     </>
@@ -723,6 +774,7 @@ function DiaryEntry({ entry, ctx }) {
   return (
     <article className="entry" data-id={entry.id}>
       <div className="row">
+        <Avatar owner={entry.owner} ctx={ctx} size={36} />
         <div className="grow">
           <h3>{entry.title || "日记"}</h3>
           <div className="meta">
