@@ -676,7 +676,10 @@ function DayPage({ ctx }) {
       </div>
     );
   };
-  const undated = data.schedule.filter((x) => !x.date && !x.changedFrom).sort(byTime);
+  // 未排期的计划建了 20 天还没做 = 过期，不再显示（数据还在，只是不列出来）
+  const staleCut = Date.now() - 20 * 86400000;
+  const isStale = (x) => (x.status || "planned") === "planned" && (Date.parse(x.updatedAt || x.createdAt || "") || Date.now()) < staleCut;
+  const undated = data.schedule.filter((x) => !x.date && !x.changedFrom && !isStale(x)).sort(byTime);
 
   return (
     <>
