@@ -23,12 +23,13 @@ export function ChatPanel() {
           <div className="min-w-0">
             <div className="text-sm font-medium text-ink">暂停回复</div>
             <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-              打开后，iMessage 收到的消息一律不回、不调模型，主动消息也不发。
-              号码、角色、记忆和其他功能都保留；关掉就恢复。改完记得点下面的「保存」。
+              打开后整个 Uranus 停下：iMessage 线路断开，收到的消息不回，主动消息、定时日记、
+              IG / 小红书都不会再触发，模型一次都不调。号码、角色、记忆都保留；关掉再保存就全部恢复。
+              改完记得点下面的「保存」。
             </p>
             {config.chat.pauseReply && (
               <p className="mt-1 flex items-center gap-1 text-xs text-amber-600">
-                <AlertTriangle size={12} /> 现在是暂停状态，发消息不会有回复
+                <AlertTriangle size={12} /> 现在是暂停状态，服务已关掉，发消息不会有回复
               </p>
             )}
           </div>
