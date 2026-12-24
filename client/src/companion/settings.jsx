@@ -1143,6 +1143,68 @@ function MomentsCard({ s, up }) {
   );
 }
 
+/**
+ * 「暂停功能」：后台自己跑的几件事各一个开关，点了立刻生效（PUT /api/pauses），不用点「保存设置」。
+ * 只停自动的那部分，页面上手动点的按钮照常能用。开关单独存，不跟着设置页整份保存。
+ */
+const PAUSE_ITEMS = [
+  ["diary", "日记", "每天晚上自动写的日记（拾心界 / Uranus 整理都算）"],
+  ["schedule", "日程", "自动加的新计划：日记附带的明天计划、早上补到 3 条"],
+  ["review", "计划结算", "过了零点自动给昨天的计划打 ✓ / ×"],
+  ["map", "地图走动", "自动模式下 TA 在地图上换地方（按需模式你点开时照常生成）"],
+  ["moments", "朋友圈", "TA 自己发帖、给你的帖子点赞 / 评论"],
+  ["interact", "来看你的日记 / 日程", "「允许角色自己来访」时，TA 来给你的日记 / 日程留言"],
+  ["sync", "推送给 Uranus", "每天中午 / 晚上 9 点把动态推给 Uranus 聊天"],
+];
+
+function PausesCard({ ctx }) {
+  const { toast } = ctx;
+  const [ps, setPs] = useState(null);
+  const [busy, setBusy] = useState("");
+  useEffect(() => {
+    cx("/pauses")
+      .then((r) => setPs(r.pauses || {}))
+      .catch((e) => toast(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  async function flip(k, label) {
+    const v = !ps?.[k];
+    setBusy(k);
+    try {
+      const r = await cx("/pauses", { method: "PUT", body: { [k]: v } });
+      setPs(r.pauses || {});
+      toast(v ? `已暂停：${label}` : `已恢复：${label}`);
+    } catch (e) {
+      toast(e.message);
+    }
+    setBusy("");
+  }
+  const on = PAUSE_ITEMS.filter(([k]) => ps?.[k]).map(([, l]) => l);
+  return (
+    <div className="card">
+      <FoldHead>暂停功能{on.length ? `（已暂停 ${on.length} 项）` : ""}</FoldHead>
+      <p className="hint faint" style={{ marginTop: 0 }}>
+        勾上 = 暂停。点一下立刻生效，不用点「保存设置」。只停后台自动跑的，你自己点的按钮（「现在写」「让 TA 发一条」等）照常能用。
+      </p>
+      {!ps ? (
+        <p className="hint faint">读取中…</p>
+      ) : (
+        PAUSE_ITEMS.map(([k, label, desc]) => (
+          <label key={k} className="check" style={{ marginBottom: 8, alignItems: "flex-start" }}>
+            <input type="checkbox" checked={!!ps[k]} disabled={busy === k} onChange={() => flip(k, label)} style={{ marginTop: 3 }} />
+            <span>
+              暂停{label}
+              <span className="faint" style={{ display: "block", fontSize: 12 }}>
+                {desc}
+              </span>
+            </span>
+          </label>
+        ))
+      )}
+    </div>
+  );
+}
+
 export function SettingsPage({ ctx }) {
   const { data, load, toast } = ctx;
   const orig = data.settings;
@@ -1212,6 +1274,8 @@ export function SettingsPage({ ctx }) {
 
   return (
     <>
+      <PausesCard ctx={ctx} />
+
       <div className="card">
         <FoldHead>基本</FoldHead>
         <div className="two">
